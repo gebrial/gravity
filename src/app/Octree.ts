@@ -1,16 +1,16 @@
-import p5 from "p5"
+import Vector from "./Vector"
 import Body from "../Body"
 
 export default class Octree {
     private leaf: Body | undefined
     private children: Octree[] | undefined
-    private startCorner: p5.Vector
+    private startCorner: Vector
     private size: number
     private totalMass = 0
-    private centerOfMass = new p5.Vector
+    private centerOfMass = new Vector()
     private itemRecentlyAdded = false
   
-    constructor(items: Body[], startCorner: p5.Vector, size: number) {
+    constructor(items: Body[], startCorner: Vector, size: number) {
       this.startCorner = startCorner
       this.size = size
       if (items.length > 1) {
@@ -68,7 +68,7 @@ export default class Octree {
       })
     }
   
-    public isPointInside(point: p5.Vector): boolean {
+    public isPointInside(point: Vector): boolean {
       if (point.x < this.startCorner.x || point.x >= this.startCorner.x + this.size) {
         return false
       }
@@ -82,7 +82,7 @@ export default class Octree {
       return true
     }
   
-    public getStartCorner(): p5.Vector {
+    public getStartCorner(): Vector {
       return this.startCorner.copy()
     }
   
@@ -96,7 +96,7 @@ export default class Octree {
      * @param size side length of the parent cube
      * @private
      */
-    private createChildOctrees(startCorner: p5.Vector, size: number): Octree[] {
+    private createChildOctrees(startCorner: Vector, size: number): Octree[] {
       const octants: Octree[] = []
       for (let i = 0; i <= 1; i++){
         for (let j = 0; j <= 1; j++){
@@ -114,7 +114,7 @@ export default class Octree {
   
     private updateMassInfos(): void {
       this.totalMass = 0
-      this.centerOfMass = new p5.Vector()
+      this.centerOfMass = new Vector()
       if (this.leaf) {
         this.totalMass = this.leaf.getMass()
         this.centerOfMass = this.leaf.getPosition()
@@ -144,7 +144,7 @@ export default class Octree {
       return this.totalMass
     }
   
-    public getCenterOfMass(): p5.Vector {
+    public getCenterOfMass(): Vector {
       if (this.itemRecentlyAdded) {
         this.updateMassInfos()
       }
@@ -157,12 +157,12 @@ export default class Octree {
      * @param point
      * @param threshold
      */
-    public getAcceleration(point: p5.Vector, threshold = 0): p5.Vector {
+    public getAcceleration(point: Vector, threshold = 0): Vector {
       if (this.leaf || !this.isDistanceThesholdExceeded(point, threshold)) {
         return this.getAccelerationByThis(point.copy())
       }
   
-      const acceleration = new p5.Vector()
+      const acceleration = new Vector()
       this.children?.forEach((child: Octree) => {
         acceleration.add(child.getAcceleration(point, threshold))
       })
@@ -176,7 +176,7 @@ export default class Octree {
      * @param mass
      * @private
      */
-    private getAccelerationByThis(point: p5.Vector) {
+    private getAccelerationByThis(point: Vector) {
       return Body.getAcceleration(point, this.getCenterOfMass(), this.getTotalMass())
     }
   
@@ -187,7 +187,7 @@ export default class Octree {
      * @param threshold
      * @private
      */
-    private isDistanceThesholdExceeded(point: p5.Vector, threshold: number): boolean {
+    private isDistanceThesholdExceeded(point: Vector, threshold: number): boolean {
       const quotient = this.size / this.getCenterOfMass().dist(point)
       return quotient > threshold
     }

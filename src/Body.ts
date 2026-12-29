@@ -1,12 +1,13 @@
 // to use p5 global functions you need to use p5 instance:
 // https://p5js.org/reference/#/p5/p5
-import p5 from "p5"
+import type p5 from "p5"
+import Vector from "./app/Vector"
 
 export default class Body {
   private mass = 1
-  private position: p5.Vector = new p5.Vector()
-  private velocity: p5.Vector = new p5.Vector()
-  private acceleration: p5.Vector = new p5.Vector()
+  private position: Vector = new Vector()
+  private velocity: Vector = new Vector()
+  private acceleration: Vector = new Vector()
   private radius = Math.pow(this.mass * 10, 1./3)
   private hue: number = Math.random() * 256
 
@@ -14,7 +15,7 @@ export default class Body {
    * Calculates the acceleration at position otherPosition by this body
    * @param otherPosition
    */
-  public getAccelerationFromThis(otherPosition: p5.Vector): p5.Vector {
+  public getAccelerationFromThis(otherPosition: Vector): Vector {
     return Body.getAcceleration(otherPosition, this.position, this.mass)
   }
 
@@ -24,27 +25,27 @@ export default class Body {
    * @param otherPosition
    * @param otherMass
    */
-  public static getAcceleration(thisPosition: p5.Vector, otherPosition: p5.Vector, otherMass: number): p5.Vector {
-    if (p5.Vector.dist(thisPosition, otherPosition) < Number.EPSILON*3) {
-      return new p5.Vector()
+  public static getAcceleration(thisPosition: Vector, otherPosition: Vector, otherMass: number): Vector {
+    if (Vector.dist(thisPosition, otherPosition) < Number.EPSILON*3) {
+      return new Vector()
     }
-    const displacement = p5.Vector.sub(otherPosition, thisPosition)
+    const displacement = Vector.sub(otherPosition, thisPosition)
     return displacement.mult(otherMass / Math.pow(displacement.magSq(), 3/2))
   }
 
-  public getPosition(): p5.Vector {
+  public getPosition(): Vector {
     return this.position.copy()
   }
 
-  public setPosition(position: p5.Vector): void {
+  public setPosition(position: Vector): void {
     this.position = position.copy()
   }
 
-  public getVelocity(): p5.Vector {
+  public getVelocity(): Vector {
     return this.velocity.copy()
   }
 
-  public setVelocity(velocity: p5.Vector): void {
+  public setVelocity(velocity: Vector): void {
     this.velocity = velocity.copy()
   }
 
@@ -69,11 +70,11 @@ export default class Body {
     this.acceleration.set(0, 0, 0)
   }
 
-  public addAcceleration(acceleration: p5.Vector): void {
+  public addAcceleration(acceleration: Vector): void {
     this.acceleration.add(acceleration)
   }
 
-  public getAcceleration(): p5.Vector {
+  public getAcceleration(): Vector {
     return this.acceleration.copy()
   }
 
@@ -91,7 +92,7 @@ export default class Body {
     p.stroke(color)
     p.fill(color)
 
-    p.translate(this.position)
+    p.translate(this.position.x, this.position.y, this.position.z)
     p.sphere(this.getRadius())
     p.pop()
   }

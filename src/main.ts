@@ -118,7 +118,7 @@ export const iterateUniverse = (): void => {
       p.orbitControl()
       universe.universeStep()
       const centerOfMass = universe.getCenterOfMass()
-      p.translate(centerOfMass.mult(-1))
+      p.translate(-centerOfMass.x, -centerOfMass.y, -centerOfMass.z)
       p.fill(255)
       p.stroke(255)
       universe.draw(p)

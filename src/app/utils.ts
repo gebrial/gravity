@@ -1,20 +1,20 @@
-import p5 from "p5"
+import Vector from "./Vector"
 
 export function zeroCenteredRandom(): number {
     return Math.random() * 2 - 1
 }
 
-export function insideEllipsoid(position: p5.Vector, radius: p5.Vector): boolean {
+export function insideEllipsoid(position: Vector, radius: Vector): boolean {
     const xComponent = position.x * position.x / radius.x / radius.x
     const yComponent = position.y * position.y / radius.y / radius.y
     const zComponent = position.z * position.z / radius.z / radius.z
     return xComponent + yComponent + zComponent <= 1
 }
 
-export function getRandomVectorInUnitSphere(): p5.Vector {
+export function getRandomVectorInUnitSphere(): Vector {
     let vector
     do {
-        vector = new p5.Vector(
+        vector = new Vector(
             zeroCenteredRandom(),
             zeroCenteredRandom(),
             zeroCenteredRandom(),
@@ -57,14 +57,3 @@ export function mixHues(body1: BodyHueMass, body2: BodyHueMass): number {
     }
     return (body1.hue * mass1 + body2.hue * mass2) / (mass1 + mass2)
 }
-
-  /**
-   * Multiplies the vector by the scalar in place.
-   * The built in p5.Vector.mult() function takes longer to execute than this one.
-   * @param vector
-   * @param scalar
-   * @private
-   */
-  export function multiply(vector: p5.Vector, scalar: number): p5.Vector {
-    return vector.set(vector.x * scalar, vector.y * scalar, vector.z * scalar)
-  }

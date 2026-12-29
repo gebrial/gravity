@@ -1,6 +1,6 @@
-import p5 from "p5"
+import Vector from "../Vector"
 import { UniverseInitializationOptions } from "../../Universe"
-import { getRandomCauchy, getRandomGuassian, getRandomVectorInUnitSphere, multiply } from "../utils"
+import { getRandomCauchy, getRandomGuassian, getRandomVectorInUnitSphere } from "../utils"
 import Body from "../../Body"
 import solarSystemData from "../../solar_system_bodies.json"
 
@@ -15,10 +15,10 @@ export class EllipsoidBodyDistribution extends BodyDistribution {
         for (let i = 0; i < totalBodies; i++) {
             const newBody = new Body()
             const initialPosition = getRandomVectorInUnitSphere().mult(
-                new p5.Vector(size, size / 10, size),
+                new Vector(size, size / 10, size),
             )
             newBody.setPosition(initialPosition)
-            newBody.setVelocity(new p5.Vector(0, 0, 0))
+            newBody.setVelocity(new Vector(0, 0, 0))
             newBody.setMass(Math.random())
             bodies.push(newBody)  
         }
@@ -33,14 +33,14 @@ export class EllipsoidBodyDistribution extends BodyDistribution {
                 const body2Position = body2.getPosition()
                 const direction = body1Position.copy().sub(body2Position)
                 const distanceSq = direction.magSq() + size * size / 100 // smoothing factor
-                body2.addAcceleration(multiply(direction, body1.getMass() / Math.pow(distanceSq, 3/2)))
-                body1.addAcceleration(multiply(direction, -body2.getMass() / body1.getMass()))
+                body2.addAcceleration(direction.mult(body1.getMass() / Math.pow(distanceSq, 3/2)))
+                body1.addAcceleration(direction.mult(-body2.getMass() / body1.getMass()))
             }
 
             const acceleration = body1.getAcceleration()
             const speed = Math.sqrt(acceleration.mag() * body1.getPosition().mag())
 
-            const angularVelocity = new p5.Vector(0, 1, 0)
+            const angularVelocity = new Vector(0, 1, 0)
             const velocityDirection = body1.getPosition().copy().cross(angularVelocity)
             velocityDirection.setMag(speed / 2)
             body1.setVelocity(velocityDirection)
@@ -60,14 +60,14 @@ export class RingBodyDistribution extends BodyDistribution {
             const newBody = new Body()
             const initialAngle = Math.random() * Math.PI * 2
             const offsetDistance = Math.random() * size / 10
-            const initialPosition = new p5.Vector(
+            const initialPosition = new Vector(
                 Math.cos(initialAngle),
                 0,
                 Math.sin(initialAngle),
             ).setMag(size)
             const offsetVector = getRandomVectorInUnitSphere().setMag(offsetDistance)
             newBody.setPosition(initialPosition.add(offsetVector))
-            newBody.setVelocity(new p5.Vector(0, 0, 0))
+            newBody.setVelocity(new Vector(0, 0, 0))
             newBody.setMass(Math.random())
             bodies.push(newBody)
           }
@@ -116,23 +116,23 @@ export class SphereBodyDistribution extends BodyDistribution {
 }
 
 function getOrbitalVelocity(
-    position: p5.Vector,
+    position: Vector,
     mass: number,
     gravitationalConstant = 1,
-): p5.Vector {
+): Vector {
     const distance = position.mag()
-    return new p5.Vector(0, 0, 0)
+    return new Vector(0, 0, 0)
     // todo : check if this is correct
 
     // check for zero distance to avoid division by zero
     if (distance < Number.EPSILON) {
-        return new p5.Vector(0, 0, 0)
+        return new Vector(0, 0, 0)
     }
 
     const velocityMagnitude = Math.sqrt((gravitationalConstant * mass) / distance)
     let velocity = position.copy().normalize().mult(velocityMagnitude)
     // rotate the velocity vector by 90 degrees
-    velocity = new p5.Vector(-velocity.y, velocity.x, velocity.z)
+    velocity = new Vector(-velocity.y, velocity.x, velocity.z)
     return velocity
 }
 
@@ -162,12 +162,12 @@ export class SolarSystemBodyDistribution extends BodyDistribution {
     static MASS_SCALE = 1e-28
     static POSITION_SCALE = 1 / 3e8
 
-    private static createBodyFromData(bodyData: any, _parentPostion?: p5.Vector, _parentVelocity?:p5.Vector): Body[] {
+    private static createBodyFromData(bodyData: any, _parentPostion?: Vector, _parentVelocity?:Vector): Body[] {
         const body = new Body()
         body.setMass(bodyData.mass * SolarSystemBodyDistribution.MASS_SCALE)
 
         // todo: adjust position and velocity based on parent position and velocity
-        const position = new p5.Vector(...bodyData.position.map((v: number) => v * SolarSystemBodyDistribution.POSITION_SCALE))
+        const position = new Vector(...bodyData.position.map((v: number) => v * SolarSystemBodyDistribution.POSITION_SCALE))
         body.setPosition(position)
         body.setVelocity(getOrbitalVelocity(
             position,

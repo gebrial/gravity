@@ -1,7 +1,8 @@
 import Body from "./Body"
-import p5 from "p5"
+import type p5 from "p5"
+import Vector from "./app/Vector"
 import { BodyDistribution } from "./app/universe/BodyDistribution"
-import { mixHues, multiply } from "./app/utils"
+import { mixHues } from "./app/utils"
 
 export interface UniverseInitializationOptions {
   totalBodies: number
@@ -23,10 +24,11 @@ export default class Universe {
    * @param bodyPositions
    * @private
    */
-  private calculateAndApplyForces(bodyPositions: p5.Vector[]): void {
+  private calculateAndApplyForces(bodyPositions: Vector[]): void {
+    const tmp = new Vector(0, 0, 0)
+    const acc = new Vector(0, 0, 0)
     for (let i = 0; i < this.bodies.length; i++) {
       const body1Position = bodyPositions[i]
-      const tmp = new p5.Vector(0, 0, 0)
       for (let j = i + 1; j < this.bodies.length; j++) {
         const body2Position = bodyPositions[j]
         const body1 = this.bodies[i]
@@ -35,9 +37,9 @@ export default class Universe {
         const direction = tmp.set(body1Position).sub(body2Position)
         const distanceSq = direction.magSq()
         const inverseDistanceCubed = 1 / Math.pow(distanceSq, 3/2)
-        const gravityScaledToMass = multiply(direction, inverseDistanceCubed)
-        body2.addAcceleration(multiply(gravityScaledToMass.copy(), body1.getMass()))
-        body1.addAcceleration(multiply(gravityScaledToMass, -body2.getMass()))
+        direction.mult(inverseDistanceCubed)
+        body2.addAcceleration(acc.set(direction).mult(body1.getMass()))
+        body1.addAcceleration(direction.mult(-body2.getMass()))
       }
     }
 
@@ -51,9 +53,10 @@ export default class Universe {
    * @param bodyPositions
    * @private
    */
-  private checkAndMergeCollidingBodies(bodyPositions: p5.Vector[]): void {
+  private checkAndMergeCollidingBodies(bodyPositions: Vector[]): void {
     const bodiesToRemove: Body[] = []
     const bodiesToAdd: Body[] = []
+    const tmp = new Vector(0, 0, 0)
     for (let i = 0; i < this.bodies.length; i++) {
       const body1 = this.bodies[i]
       if (bodiesToRemove.includes(body1)) {
@@ -61,7 +64,6 @@ export default class Universe {
       }
       const body1Position = bodyPositions[i]
       const body1Radius = body1.getRadius()
-      const tmp = new p5.Vector(0, 0, 0)
       for (let j = i + 1; j < this.bodies.length; j++) {
         const body2 = this.bodies[j]
         if (bodiesToRemove.includes(body2)) {
@@ -136,8 +138,8 @@ export default class Universe {
     }
   }
 
-  public getCenterOfMass(): p5.Vector {
-    const centerOfMass = new p5.Vector(0, 0)
+  public getCenterOfMass(): Vector {
+    const centerOfMass = new Vector(0, 0)
     let totalMass = 0
     for (let i = 0; i < this.bodies.length; i++) {
       const bodyMass = this.bodies[i].getMass()
@@ -161,8 +163,8 @@ export default class Universe {
     return Math.sqrt(totalDistance / this.bodies.length)
   }
 
-  public getTotalMomentumVector(): p5.Vector {
-    const momentumVector = new p5.Vector(0, 0, 0)
+  public getTotalMomentumVector(): Vector {
+    const momentumVector = new Vector(0, 0, 0)
     for (let i = 0; i < this.bodies.length; i++) {
       const body = this.bodies[i]
       momentumVector.add(body.getVelocity().mult(body.getMass()))
